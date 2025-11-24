@@ -1,7 +1,64 @@
-apt update
+#!/bin/bash
+set -euo pipefail
+
+# -------------------------
+# Color Definitions (Blue + White + Black)
+# -------------------------
+BLUE='\e[34m'
+WHITE='\e[97m'
+BLACK='\e[30m'
+CYAN='\e[36m'
+RESET='\e[0m'
+
+# -------------------------
+# Animate Logo (Blue + White)
+# -------------------------
+animate_logo() {
+  clear
+  local logo=(
+"██╗  ██╗███████╗███╗   ███╗ █████╗ ███╗  ██╗████████╗"
+"██║  ██║██╔════╝████╗ ████║██╔══██╗████╗ ██║╚══██╔══╝"
+"███████║█████╗  ██╔████╔██║███████║██╔██╗██║   ██║   "
+"██╔══██║██╔══╝  ██║╚██╔╝██║██╔══██║██║╚████║   ██║   "
+"██║  ██║███████╗██║ ╚═╝ ██║██║  ██║██║ ╚███║   ██║   "
+"╚═╝  ╚═╝╚══════╝╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚══╝   ╚═╝   "
+"               HemantGamerzYT VPS"
+  )
+
+  for line in "${logo[@]}"; do
+    echo -e "${BLUE}${line}${RESET}"
+    sleep 0.08
+  done  
+  echo ""
+  sleep 0.4
+}
+
+# -------------------------
+# Run Animated Logo
+# -------------------------
+animate_logo
+
+echo -e "${WHITE}Updating VPS...${RESET}"
+apt update -y
+
+echo -e "${WHITE}Installing Neofetch...${RESET}"
 apt install neofetch -y
+
+echo -e "${WHITE}Installing Wget...${RESET}"
 apt install wget -y
-wget https://github.com/playit-cloud/playit-agent/releases/download/v0.15.26/playit-linux-amd64
+
+echo -e "${WHITE}Downloading Playit Agent...${RESET}"
+wget -q https://github.com/playit-cloud/playit-agent/releases/download/v0.15.26/playit-linux-amd64
+
 chmod +x playit-linux-amd64
+
+echo -e "${WHITE}Installing Dropbear SSH...${RESET}"
 apt install dropbear -y
-dropbear -p 22
+
+# Enable Dropbear on boot
+systemctl enable dropbear
+systemctl restart dropbear
+
+echo -e "${CYAN}✔ Setup Complete!${RESET}"
+echo -e "${BLUE}Playit Agent File: ./playit-linux-amd64${RESET}"
+echo -e "${WHITE}Dropbear running on port 22${RESET}"
